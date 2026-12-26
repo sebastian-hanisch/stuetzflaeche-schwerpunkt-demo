@@ -297,7 +297,7 @@ def verdict_schwerpunkt_raster(z: dict) -> tuple[str, str]:
             f"(im Fenster ±10 mit „nah“ und Verschieben {d} %).")
     if c == 100:
         return "success", teil + " Hier liefert die Kombination ein Fenster für alle Behälter."
-    return "warning", teil + " Das ist **keine Garantie**: Wo die Ladung die ganze Breite oder Tiefe füllt oder schon an einer Wand anliegt, bleibt wenig oder nichts zu verschieben."
+    return "warning", teil + " Das ist **keine Garantie**: Liegt die Ladung an der Wand an, zu der der Schwerpunkt wandern müsste, oder füllt sie die ganze Breite oder Tiefe, bleibt in dieser Achse nichts zu verschieben."
 
 
 def verdict_hart(z: dict) -> tuple[str, str]:

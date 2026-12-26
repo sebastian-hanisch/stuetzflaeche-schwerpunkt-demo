@@ -133,7 +133,7 @@ def test_schwerpunktraster_verdikt_prozente_und_der_zweig_100():
     kind, text = ev.verdict_schwerpunkt_raster(_z(sp=sp))
     assert kind == "warning"
     assert text == ("Für mittlere Quader mit n = 40 liegen im Fenster ±5 ohne Regel 11 %, mit der Regel „nah“ 19 % und mit „nah“ und Verschieben 68 % der Behälter (im Fenster ±10 mit „nah“ und Verschieben 97 %). "
-                    "Das ist **keine Garantie**: Wo die Ladung die ganze Breite oder Tiefe füllt oder schon an einer Wand anliegt, bleibt wenig oder nichts zu verschieben.")
+                    "Das ist **keine Garantie**: Liegt die Ladung an der Wand an, zu der der Schwerpunkt wandern müsste, oder füllt sie die ganze Breite oder Tiefe, bleibt in dieser Achse nichts zu verschieben.")
     kind, text = ev.verdict_schwerpunkt_raster(_z(sp=_sp(nah_verschoben={"im5": 99.6, "im10": 100.0})))
     assert kind == "success" and "ein Fenster für alle Behälter" in text
 

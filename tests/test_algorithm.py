@@ -144,3 +144,13 @@ def test_beispiele_der_app_mit_den_angaben_der_konstanten():
         cx, cy, _ = A.schwerpunkt_behaelter(b2.kisten, b2.masse, platz, 0)
         ergebnis[(regel, schieb)] = (len(bins), round(cx, 1), round(cy, 1), A.im_fenster(cx, cy, C.CAP, 5))
     assert ergebnis == {(0, False): (1, 47.0, 40.0, False), (1, False): (1, 47.3, 41.6, False), (0, True): (1, 47.0, 42.0, False), (1, True): (1, 47.3, 49.6, True)}
+
+
+def test_eine_wand_sperrt_beim_verschieben_nur_die_richtung_zu_ihr():
+    """Text der Grenzen: Liegt die Ladung an einer Wand an, ist nur der Weg zu dieser Wand gesperrt, von ihr weg geht es."""
+    _neu, v = A.verschieben([(20, 20, 20)], [1.0], [(0, 0, 0, 0, 0)], 100)
+    assert v[0] == (40, 40)
+    # Ladung liegt links an, der Schwerpunkt (x = 77) müsste nach links: in x geht nichts, in y (Weg von der Wand weg) geht es
+    kisten = [(10, 10, 10), (10, 10, 10)]
+    _neu, v = A.verschieben(kisten, [1.0, 9.0], [(0, 0, 0, 0, 0), (1, 0, 80, 0, 0)], 100)
+    assert v[0] == (0, 45)

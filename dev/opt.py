@@ -45,7 +45,7 @@ def optimum_cpsat(kisten, cap: int, obergrenze: int, zeitlimit: float = 30.0, ar
 
 def optimum_cpsat_fenster(kisten, masse, cap: int, obergrenze: int, fenster: int = 5, zeitlimit: float = 30.0, arbeiter: int = 2):
     """Wie `optimum_cpsat`, aber mit hartem Schwerpunktfenster: In jedem benutzten Behälter liegt der Schwerpunkt (Masse mal Mittelpunkt, x und y getrennt) höchstens `fenster` von der Mitte der
-    Grundfläche entfernt. Ohne Stützbedingung (sie lässt sich nicht linear ausdrücken). Doppelte Koordinaten, Massen mit einer Stelle als ganze Zahlen (Masse mal 10).
+    Grundfläche entfernt. Ohne Stützbedingung (sie ist hier nicht abgebildet). Doppelte Koordinaten, Massen mit einer Stelle als ganze Zahlen (Masse mal 10).
     Gibt die kleinste Behälterzahl bis zur Obergrenze, -1 (Zeitlimit) oder -2 (unzulässig bis zur Obergrenze) zurück."""
     from ortools.sat.python import cp_model
 

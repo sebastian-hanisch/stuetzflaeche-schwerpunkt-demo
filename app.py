@@ -218,7 +218,7 @@ for r in fz:
     offen = f", {r['offen']} offen" if r["offen"] else ""
     tab4.append(f"| {C.VERTEILUNG_KURZ[r['verteilung']]} {r['n']}{offen} | {r['ohne']:.2f} | {r['mit']:.2f} | {r['gleich']} von {r['entschieden']} | {r['mehr']} |")
 st.markdown("\n".join(tab4))
-st.caption("Optimum mit CP-SAT bei freier Platzierung, **ohne Stützbedingung** (sie lässt sich nicht linear ausdrücken); Mittel über die entschiedenen Instanzen. Eigene Instanzen, 40 je Verteilung bei 12 und 20 je Verteilung bei 20 Quadern.")
+st.caption("Optimum mit CP-SAT bei freier Platzierung, **ohne Stützbedingung** (sie ist im CP-SAT-Modell nicht abgebildet); Mittel über die entschiedenen Instanzen. Eigene Instanzen, 40 je Verteilung bei 12 und 20 je Verteilung bei 20 Quadern.")
 kind, text = verdict_fenster(fz)
 getattr(st, kind)(text)
 
@@ -241,11 +241,11 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist |
 |---|---|
-| **Kein harter Schwerpunkt** | Die weiche Regel und das Verschieben helfen oft, garantieren aber nichts: Füllt die Ladung die ganze Breite oder Tiefe oder liegt sie schon an einer Wand, bleibt wenig oder nichts zu verschieben. Die harte Regel ab einer Füllschwelle ist teuer und schützt nur Behälter über der Schwelle (Experiment 5). |
-| **Kein Optimum mit Stützbedingung** | Die Stützfläche lässt sich in CP-SAT nicht linear ausdrücken; die Demo vergleicht nur Kombinationen und den Abstand zur Schranke. Das Orakel mit hartem Fenster gilt ohne Stützbedingung. |
+| **Kein harter Schwerpunkt** | Die weiche Regel und das Verschieben helfen oft, garantieren aber nichts: Liegt die Ladung an der Wand an, zu der der Schwerpunkt wandern müsste, oder füllt sie die ganze Breite oder Tiefe, bleibt in dieser Achse nichts zu verschieben. Die harte Regel ab einer Füllschwelle ist teuer und schützt nur Behälter über der Schwelle (Experiment 5). |
+| **Kein Optimum mit Stützbedingung** | Die Stützfläche ist im CP-SAT-Modell nicht abgebildet (eine Formulierung mit Zusatzvariablen wurde nicht versucht); die Demo vergleicht nur Kombinationen und den Abstand zur Schranke. Das Orakel mit hartem Fenster gilt ohne Stützbedingung. |
 | **Massen sind zufällig** | Die Massen sind Volumen mal eine zufällige Dichte; echte Ladungen können schwere Teile bündeln. Praxisdaten sind nicht gemessen. |
 | **Keine Drehung, keine Stapellast** | Dürfen die Quader gedreht werden oder tragen sie nur begrenzt Last, ändert sich die Aufgabe; die Demo misst es nicht. |
-| **Der Dekodierer ist Extreme Points mit Projektionen (eigene Lesart)** | Mit einem anderen Dekodierer können Kosten und Fensteranteile anders ausfallen. |
+| **Der Dekodierer ist Extreme Points mit Projektionen (eigene Umsetzung)** | Mit einem anderen Dekodierer können Kosten und Fensteranteile anders ausfallen. |
 | **Alle Quader sind vor dem Packen bekannt** | Wer jeden Quader sofort einsortieren muss, kann nicht sortieren. Das ist Online-Packen. Mehr dazu: [Online](https://sebastianhanisch.net/konzepte-online-algorithmen.html). |
 """
 )
@@ -277,18 +277,6 @@ with st.expander("📐 Mathematische Formulierung"):
     # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
-**Lesehilfe.** *Gegeben:* Quader mit ganzzahliger Breite, Tiefe und Höhe, Massen und Behälter der Größe $C \times C \times C$. *Gesucht:* eine überlappungsfreie Platzierung aller Quader in möglichst wenigen Behältern, bei der jeder Quader auf mindestens $s$ seiner Grundfläche aufliegt und der Schwerpunkt jedes Behälters möglichst nahe der Mitte liegt.
-
-| Symbol | Bedeutung |
-|---|---|
-| $n$ | Zahl der Quader |
-| $w_i$, $d_i$, $h_i$, $m_i$ | Breite, Tiefe, Höhe und Masse von Quader $i$ |
-| $C$ | Kantenlänge eines Behälters |
-| $(x_i, y_i, z_i)$ | linke hintere untere Ecke von Quader $i$ |
-| $s$ | Mindest-Stützfläche (Anteil der Grundfläche) |
-| $f$ | Fenster: halbe Breite um die Mitte $C/2$ |
-| $\mathrm{OPT}$ | kleinste mögliche Zahl von Behältern über alle Platzierungen |
-
 **Reihenfolge und Dekodierer.** Wie in Stück 9: Schlüssel $w_i d_i h_i$, $w_i d_i$ oder $h_i$ (absteigend, Gleichstände in der Lieferreihenfolge) oder die Lieferreihenfolge; jeder Quader kommt in den ersten Behälter, in dem ein Eckpunkt ihn aufnimmt, an den zulässigen Eckpunkt mit kleinstem $(z, y, x)$; die Eckpunkte entstehen aus den Ecken rechts, hinten und oben und ihren Projektionen auf die nächste Fläche.
 
 **Stützfläche.** Die Stützfläche von Quader $i$ mit $z_i > 0$ ist $\sigma_i = \dfrac{1}{w_i d_i} \sum_j |\,[x_i, x_i + w_i) \cap [x_j, x_j + w_j)\,| \cdot |\,[y_i, y_i + d_i) \cap [y_j, y_j + d_j)\,|$ über die Quader $j$ desselben Behälters mit $z_j + h_j = z_i$; am Boden ist $\sigma_i = 1$. Ein Eckpunkt ist nur zulässig, wenn $\sigma_i \ge s$.
@@ -299,9 +287,9 @@ with st.expander("📐 Mathematische Formulierung"):
 
 **Schranken.** $L_{\mathrm{Vol}} = \left\lceil \tfrac{1}{C^3} \sum_i w_i d_i h_i \right\rceil \le \mathrm{OPT}$; $L_{\mathrm{gr}} = |\{ i : w_i, d_i, h_i > C/2 \}| \le \mathrm{OPT}$; $L = \max(L_{\mathrm{Vol}}, L_{\mathrm{gr}})$. Die Schranken gelten ohne Stützbedingung; mit Bedingung ist das Optimum nicht kleiner.
 
-**Exaktes Optimum** (nur Generator und Tests, nicht diese App). CP-SAT wie in Stück 9; mit dem Schwerpunktfenster kommen je Behälter zwei lineare Bedingungen hinzu: $\left|\sum_i m_i (2 x_i + w_i - C)\, [i \in B]\right| \le 2 f \sum_i m_i [i \in B]$ und ebenso in $y$, mit Hilfsvariablen $t_i = x_i$ falls $i$ im Behälter liegt, sonst 0. Die Stützbedingung lässt sich nicht linear ausdrücken und fehlt dort.
+**Exaktes Optimum** (nur Generator und Tests, nicht diese App). CP-SAT wie in Stück 9; mit dem Schwerpunktfenster kommen je Behälter zwei lineare Bedingungen hinzu: $\left|\sum_i m_i (2 x_i + w_i - C)\, [i \in B]\right| \le 2 f \sum_i m_i [i \in B]$ und ebenso in $y$, mit Hilfsvariablen $t_i = x_i$ falls $i$ im Behälter liegt, sonst 0. Die Stützbedingung ist dort nicht abgebildet.
 
-**Literatur.** Keine Zahl und keine Aussage der Literatur ist in diese Demo übernommen; alle Zahlen sind selbst gemessen.
+**Literatur.** T. G. Crainic, G. Perboli, R. Tadei: *Extreme Point-Based Heuristics for Three-Dimensional Bin Packing*, INFORMS Journal on Computing 20(3), 368-384 (2008); gelesen in der Vorabfassung [CIRRELT-2007-41](https://www.cirrelt.ca/documentstravail/cirrelt-2007-41.pdf), Abschnitte 3 und 4.2 und Anhang I. Der Dekodierer lehnt sich an Extreme Point First Fit Decreasing an: erster Behälter, in den der Quader passt, und dort ohne Schwerpunktregel das kleinste $(z, y, x)$ wie dort; anders als dort bleiben die drei nicht projizierten Ecken Kandidaten, und die Mindest-Stützfläche kommt hinzu. Alle Zahlen sind selbst gemessen.
         """
     )
 
